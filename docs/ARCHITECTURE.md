@@ -115,7 +115,9 @@ off.
 
 Suspending a cleaner moves their jobs that haven't started back to
 `confirmed` and dispatches them again; a cleaner who isn't approved can't
-change job status, chat or share a location.
+change job status, chat or share a location. A job already `in_progress`
+stays where it is: the admin panel flags it ("needs a cleaner") and an admin
+hands it to another cleaner by hand, which puts it back to `assigned`.
 
 ### Scheduler
 

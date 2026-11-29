@@ -12,8 +12,10 @@ class AdminApi {
 
   /// [query] searches the booking table (`q`). Pass the previous page's
   /// `nextCursor` as [cursor]; [limit] is 20 by default, 50 at most.
+  /// [needsCleaner] lists only jobs in progress whose cleaner was suspended.
   Future<AdminBookingPage> bookings({
     BookingStatus? status,
+    bool needsCleaner = false,
     String? query,
     String? cursor,
     int? limit,
@@ -22,6 +24,7 @@ class AdminApi {
       '/admin/bookings',
       query: {
         if (status != null) 'status': status.wireName,
+        if (needsCleaner) 'needs_cleaner': 'true',
         if (query != null && query.isNotEmpty) 'q': query,
         if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
         'limit': ?limit,

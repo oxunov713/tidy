@@ -140,5 +140,8 @@
   "validationPriceTooHigh": "Eng ko‘pi £10 000.",
   "validationMinutes": "{min} dan {max} gacha butun daqiqa kiriting.",
   "serviceSaved": "Xizmat saqlandi.",
-  "serviceUpdateFailed": "Xizmatni yangilab bo‘lmadi."
+  "serviceUpdateFailed": "Xizmatni yangilab bo‘lmadi.",
+  "filterNeedsCleaner": "Ijrochi kerak",
+  "needsCleanerRow": "{name} · yangi ijrochi kerak",
+  "needsCleanerHint": "Bu ish bajarilayotgan paytda ijrochi bloklandi. Ishni boshqa ijrochiga topshiring, u tashrifni qaytadan boshlaydi."
 }

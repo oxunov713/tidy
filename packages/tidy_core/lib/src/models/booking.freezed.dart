@@ -2475,7 +2475,7 @@ $AddressCopyWith<$Res> get address {
 /// @nodoc
 mixin _$AdminBooking {
 
- Booking get booking; String get clientName; String get clientPhone; String get cleanerName;
+ Booking get booking; String get clientName; String get clientPhone; String get cleanerName; bool get needsCleaner;
 /// Create a copy of AdminBooking
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2487,20 +2487,20 @@ $AdminBookingCopyWith<AdminBooking> get copyWith => _$AdminBookingCopyWithImpl<A
 @override
 bool operator ==(Object other) {
   final _this = this as AdminBooking;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AdminBooking&&(identical(other.booking, _this.booking) || other.booking == _this.booking)&&(identical(other.clientName, _this.clientName) || other.clientName == _this.clientName)&&(identical(other.clientPhone, _this.clientPhone) || other.clientPhone == _this.clientPhone)&&(identical(other.cleanerName, _this.cleanerName) || other.cleanerName == _this.cleanerName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AdminBooking&&(identical(other.booking, _this.booking) || other.booking == _this.booking)&&(identical(other.clientName, _this.clientName) || other.clientName == _this.clientName)&&(identical(other.clientPhone, _this.clientPhone) || other.clientPhone == _this.clientPhone)&&(identical(other.cleanerName, _this.cleanerName) || other.cleanerName == _this.cleanerName)&&(identical(other.needsCleaner, _this.needsCleaner) || other.needsCleaner == _this.needsCleaner));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AdminBooking;
-  return Object.hash(runtimeType,_this.booking,_this.clientName,_this.clientPhone,_this.cleanerName);
+  return Object.hash(runtimeType,_this.booking,_this.clientName,_this.clientPhone,_this.cleanerName,_this.needsCleaner);
 }
 
 @override
 String toString() {
   final _this = this as AdminBooking;
-  return 'AdminBooking(booking: ${_this.booking}, clientName: ${_this.clientName}, clientPhone: ${_this.clientPhone}, cleanerName: ${_this.cleanerName})';
+  return 'AdminBooking(booking: ${_this.booking}, clientName: ${_this.clientName}, clientPhone: ${_this.clientPhone}, cleanerName: ${_this.cleanerName}, needsCleaner: ${_this.needsCleaner})';
 }
 
 
@@ -2511,7 +2511,7 @@ abstract mixin class $AdminBookingCopyWith<$Res>  {
   factory $AdminBookingCopyWith(AdminBooking value, $Res Function(AdminBooking) _then) = _$AdminBookingCopyWithImpl;
 @useResult
 $Res call({
- Booking booking, String clientName, String clientPhone, String cleanerName
+ Booking booking, String clientName, String clientPhone, String cleanerName, bool needsCleaner
 });
 
 
@@ -2528,13 +2528,14 @@ class _$AdminBookingCopyWithImpl<$Res>
 
 /// Create a copy of AdminBooking
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? booking = null,Object? clientName = null,Object? clientPhone = null,Object? cleanerName = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? booking = null,Object? clientName = null,Object? clientPhone = null,Object? cleanerName = null,Object? needsCleaner = null,}) {
   return _then(AdminBooking(
 booking: null == booking ? _self.booking : booking // ignore: cast_nullable_to_non_nullable
 as Booking,clientName: null == clientName ? _self.clientName : clientName // ignore: cast_nullable_to_non_nullable
 as String,clientPhone: null == clientPhone ? _self.clientPhone : clientPhone // ignore: cast_nullable_to_non_nullable
 as String,cleanerName: null == cleanerName ? _self.cleanerName : cleanerName // ignore: cast_nullable_to_non_nullable
-as String,
+as String,needsCleaner: null == needsCleaner ? _self.needsCleaner : needsCleaner // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of AdminBooking
@@ -2628,10 +2629,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Booking booking,  String clientName,  String clientPhone,  String cleanerName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Booking booking,  String clientName,  String clientPhone,  String cleanerName,  bool needsCleaner)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AdminBooking() when $default != null:
-return $default(_that.booking,_that.clientName,_that.clientPhone,_that.cleanerName);case _:
+return $default(_that.booking,_that.clientName,_that.clientPhone,_that.cleanerName,_that.needsCleaner);case _:
   return orElse();
 
 }
@@ -2649,10 +2650,10 @@ return $default(_that.booking,_that.clientName,_that.clientPhone,_that.cleanerNa
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Booking booking,  String clientName,  String clientPhone,  String cleanerName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Booking booking,  String clientName,  String clientPhone,  String cleanerName,  bool needsCleaner)  $default,) {final _that = this;
 switch (_that) {
 case _AdminBooking():
-return $default(_that.booking,_that.clientName,_that.clientPhone,_that.cleanerName);case _:
+return $default(_that.booking,_that.clientName,_that.clientPhone,_that.cleanerName,_that.needsCleaner);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2669,10 +2670,10 @@ return $default(_that.booking,_that.clientName,_that.clientPhone,_that.cleanerNa
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Booking booking,  String clientName,  String clientPhone,  String cleanerName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Booking booking,  String clientName,  String clientPhone,  String cleanerName,  bool needsCleaner)?  $default,) {final _that = this;
 switch (_that) {
 case _AdminBooking() when $default != null:
-return $default(_that.booking,_that.clientName,_that.clientPhone,_that.cleanerName);case _:
+return $default(_that.booking,_that.clientName,_that.clientPhone,_that.cleanerName,_that.needsCleaner);case _:
   return null;
 
 }
@@ -2684,13 +2685,14 @@ return $default(_that.booking,_that.clientName,_that.clientPhone,_that.cleanerNa
 
 
 class _AdminBooking extends AdminBooking {
-  const _AdminBooking({required this.booking, required this.clientName, required this.clientPhone, required this.cleanerName}): super._();
+  const _AdminBooking({required this.booking, required this.clientName, required this.clientPhone, required this.cleanerName, this.needsCleaner = false}): super._();
   
 
 @override final  Booking booking;
 @override final  String clientName;
 @override final  String clientPhone;
 @override final  String cleanerName;
+@override@JsonKey() final  bool needsCleaner;
 
 /// Create a copy of AdminBooking
 /// with the given fields replaced by the non-null parameter values.
@@ -2702,18 +2704,18 @@ _$AdminBookingCopyWith<_AdminBooking> get copyWith => __$AdminBookingCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AdminBooking&&(identical(other.booking, booking) || other.booking == booking)&&(identical(other.clientName, clientName) || other.clientName == clientName)&&(identical(other.clientPhone, clientPhone) || other.clientPhone == clientPhone)&&(identical(other.cleanerName, cleanerName) || other.cleanerName == cleanerName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AdminBooking&&(identical(other.booking, booking) || other.booking == booking)&&(identical(other.clientName, clientName) || other.clientName == clientName)&&(identical(other.clientPhone, clientPhone) || other.clientPhone == clientPhone)&&(identical(other.cleanerName, cleanerName) || other.cleanerName == cleanerName)&&(identical(other.needsCleaner, needsCleaner) || other.needsCleaner == needsCleaner));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,booking,clientName,clientPhone,cleanerName);
+    return Object.hash(runtimeType,booking,clientName,clientPhone,cleanerName,needsCleaner);
 }
 
 @override
 String toString() {
-    return 'AdminBooking(booking: $booking, clientName: $clientName, clientPhone: $clientPhone, cleanerName: $cleanerName)';
+    return 'AdminBooking(booking: $booking, clientName: $clientName, clientPhone: $clientPhone, cleanerName: $cleanerName, needsCleaner: $needsCleaner)';
 }
 
 
@@ -2724,7 +2726,7 @@ abstract mixin class _$AdminBookingCopyWith<$Res> implements $AdminBookingCopyWi
   factory _$AdminBookingCopyWith(_AdminBooking value, $Res Function(_AdminBooking) _then) = __$AdminBookingCopyWithImpl;
 @override @useResult
 $Res call({
- Booking booking, String clientName, String clientPhone, String cleanerName
+ Booking booking, String clientName, String clientPhone, String cleanerName, bool needsCleaner
 });
 
 
@@ -2741,13 +2743,14 @@ class __$AdminBookingCopyWithImpl<$Res>
 
 /// Create a copy of AdminBooking
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? booking = null,Object? clientName = null,Object? clientPhone = null,Object? cleanerName = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? booking = null,Object? clientName = null,Object? clientPhone = null,Object? cleanerName = null,Object? needsCleaner = null,}) {
   return _then(_AdminBooking(
 booking: null == booking ? _self.booking : booking // ignore: cast_nullable_to_non_nullable
 as Booking,clientName: null == clientName ? _self.clientName : clientName // ignore: cast_nullable_to_non_nullable
 as String,clientPhone: null == clientPhone ? _self.clientPhone : clientPhone // ignore: cast_nullable_to_non_nullable
 as String,cleanerName: null == cleanerName ? _self.cleanerName : cleanerName // ignore: cast_nullable_to_non_nullable
-as String,
+as String,needsCleaner: null == needsCleaner ? _self.needsCleaner : needsCleaner // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

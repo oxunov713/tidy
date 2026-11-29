@@ -176,3 +176,52 @@ func TestAdminStatusRulesNameTheStatus(t *testing.T) {
 		t.Errorf("booking changed to %s / %v", status, assigned)
 	}
 }
+
+func TestAdminHandsOverJobOfSuspendedCleaner(t *testing.T) {
+	e := newEnv(t)
+	admin := e.admin("+447700903401")
+	first := e.cleaner("+447700903402", 51.5200, -0.1550, true)
+	second := e.cleaner("+447700903403", 51.5000, -0.1000, true)
+	c := e.client("+447700903501")
+
+	start := tomorrowAt(10)
+	b := e.book(c, start)
+	e.forceOffer(b.ID, first.ID)
+	e.expect(e.do("POST", "/cleaner/offers/"+b.ID.String()+"/accept", first.AccessToken, nil), http.StatusOK)
+	e.travelTo(start.Add(-time.Hour))
+	jobPath := "/cleaner/jobs/" + b.ID.String() + "/status"
+	e.expect(e.do("POST", jobPath, first.AccessToken, map[string]string{"status": "on_the_way"}), http.StatusOK)
+	e.travelTo(start.Add(5 * time.Minute))
+	e.expect(e.do("POST", jobPath, first.AccessToken, map[string]string{"status": "in_progress"}), http.StatusOK)
+
+	patch := "/admin/bookings/" + b.ID.String()
+	r := e.expect(e.do("PATCH", patch, admin.AccessToken, map[string]any{"cleaner_id": second.ID}), http.StatusConflict)
+	if code := r.errorCode(t); code != "invalid_transition" {
+		t.Fatalf("reassigning an approved cleaner's running job: code %s, want invalid_transition", code)
+	}
+
+	e.expect(e.do("POST", "/admin/cleaners/"+first.ID.String()+"/suspend", admin.AccessToken, nil), http.StatusNoContent)
+	if status, cleanerID := e.bookingStatus(b.ID); status != domain.StatusInProgress || cleanerID == nil || *cleanerID != first.ID {
+		t.Fatalf("after suspend the job is %s with %v, want it left in progress with the suspended cleaner", status, cleanerID)
+	}
+
+	var page struct {
+		Items []struct {
+			ID           string `json:"id"`
+			NeedsCleaner bool   `json:"needs_cleaner"`
+		} `json:"items"`
+	}
+	e.expect(e.do("GET", "/admin/bookings?needs_cleaner=true", admin.AccessToken, nil), http.StatusOK).decode(t, &page)
+	if len(page.Items) != 1 || page.Items[0].ID != b.ID.String() || !page.Items[0].NeedsCleaner {
+		t.Fatalf("needs_cleaner filter returned %+v, want only %s flagged", page.Items, b.ID)
+	}
+
+	e.expect(e.do("PATCH", patch, admin.AccessToken, map[string]any{"cleaner_id": second.ID}), http.StatusOK)
+	if status, cleanerID := e.bookingStatus(b.ID); status != domain.StatusAssigned || cleanerID == nil || *cleanerID != second.ID {
+		t.Fatalf("after hand-over the job is %s with %v, want assigned to %s", status, cleanerID, second.ID)
+	}
+	e.expect(e.do("GET", "/admin/bookings?needs_cleaner=true", admin.AccessToken, nil), http.StatusOK).decode(t, &page)
+	if len(page.Items) != 0 {
+		t.Fatalf("needs_cleaner still lists %+v after the hand-over", page.Items)
+	}
+}

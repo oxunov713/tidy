@@ -179,7 +179,8 @@ abstract class Job with _$Job {
 }
 
 /// A row of the admin booking table: the booking with names filled in.
-/// [cleanerName] is empty while nobody is assigned.
+/// [cleanerName] is empty while nobody is assigned. [needsCleaner] marks a job
+/// in progress whose cleaner was suspended; an admin has to hand it over.
 @freezed
 abstract class AdminBooking with _$AdminBooking {
   const factory AdminBooking({
@@ -187,6 +188,7 @@ abstract class AdminBooking with _$AdminBooking {
     required String clientName,
     required String clientPhone,
     required String cleanerName,
+    @Default(false) bool needsCleaner,
   }) = _AdminBooking;
 
   const AdminBooking._();
@@ -196,7 +198,11 @@ abstract class AdminBooking with _$AdminBooking {
     clientName: json['client_name']! as String,
     clientPhone: json['client_phone']! as String,
     cleanerName: json['cleaner_name']! as String,
+    needsCleaner: json['needs_cleaner'] as bool? ?? false,
   );
+
+  /// Whether an admin may give the job to another cleaner now.
+  bool get canReassign => booking.status.canReassign || needsCleaner;
 }
 
 /// One page of `GET /bookings`. Ask for the next one with [nextCursor].

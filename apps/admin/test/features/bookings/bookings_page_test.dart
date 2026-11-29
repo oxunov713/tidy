@@ -68,6 +68,35 @@ void main() {
     expect(find.text('TD-1001'), findsOneWidget);
   });
 
+  testWidgets('"Needs a cleaner" asks the server for handed-over jobs only', (
+    tester,
+  ) async {
+    repo = FakeBookingsRepository([
+      adminBooking(1, status: BookingStatus.pending),
+      adminBooking(
+        6,
+        status: BookingStatus.inProgress,
+        client: 'Grace Lee',
+        cleaner: 'Tom Clarke',
+        needsCleaner: true,
+      ),
+    ]);
+    await pumpPage(tester);
+
+    await tester.tap(find.widgetWithText(TidyChip, 'Needs a cleaner'));
+    await tester.pumpAndSettle();
+
+    expect(repo.needsCleanerCalls.last, isTrue);
+    expect(find.text('TD-1006'), findsOneWidget);
+    expect(find.text('TD-1001'), findsNothing);
+    expect(find.text('Tom Clarke · needs a new cleaner'), findsOneWidget);
+
+    // Picking a status leaves the needs-a-cleaner view.
+    await tester.tap(find.widgetWithText(TidyChip, 'Pending'));
+    await tester.pumpAndSettle();
+    expect(repo.needsCleanerCalls.last, isFalse);
+  });
+
   testWidgets('search waits for a pause in typing before asking the API', (
     tester,
   ) async {

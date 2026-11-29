@@ -13,9 +13,15 @@ class ApiBookingsRepository implements BookingsRepository {
   @override
   Future<AdminBookingPage> list({
     BookingStatus? status,
+    bool needsCleaner = false,
     String? query,
     String? cursor,
-  }) => admin.bookings(status: status, query: query, cursor: cursor);
+  }) => admin.bookings(
+    status: status,
+    needsCleaner: needsCleaner,
+    query: query,
+    cursor: cursor,
+  );
 
   // The admin may read any booking through the shared endpoint.
   @override

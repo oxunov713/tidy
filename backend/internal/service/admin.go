@@ -53,31 +53,40 @@ type AdminBooking struct {
 	ClientName  string `json:"client_name"`
 	ClientPhone string `json:"client_phone"`
 	CleanerName string `json:"cleaner_name"`
+	// NeedsCleaner marks a job in progress whose cleaner was suspended; only
+	// an admin can hand it to someone else.
+	NeedsCleaner bool `json:"needs_cleaner"`
 }
 
-func (a *Admin) Bookings(ctx context.Context, status *domain.BookingStatus, query, cursor string, limit int) (Page[AdminBooking], error) {
+func (a *Admin) Bookings(ctx context.Context, status *domain.BookingStatus, needsCleaner bool, query, cursor string, limit int) (Page[AdminBooking], error) {
 	if status != nil && !status.Valid() {
 		return Page[AdminBooking]{}, domain.Invalid("status", "unknown status")
 	}
 	items, next, err := a.store.ListBookings(ctx, ListBookingsFilter{
-		Status: status,
-		Query:  strings.TrimSpace(query),
-		Now:    a.clock.now(),
-		Cursor: cursor,
-		Limit:  pageSize(limit),
+		Status:       status,
+		NeedsCleaner: needsCleaner,
+		Query:        strings.TrimSpace(query),
+		Now:          a.clock.now(),
+		Cursor:       cursor,
+		Limit:        pageSize(limit),
 	})
 	if err != nil {
 		return Page[AdminBooking]{}, err
 	}
 
-	var ids []uuid.UUID
+	var ids, cleanerIDs []uuid.UUID
 	for _, b := range items {
 		ids = append(ids, b.ClientID)
 		if b.CleanerID != nil {
 			ids = append(ids, *b.CleanerID)
+			cleanerIDs = append(cleanerIDs, *b.CleanerID)
 		}
 	}
 	users, err := a.store.GetUsers(ctx, ids)
+	if err != nil {
+		return Page[AdminBooking]{}, err
+	}
+	statuses, err := a.store.CleanerStatuses(ctx, cleanerIDs)
 	if err != nil {
 		return Page[AdminBooking]{}, err
 	}
@@ -86,6 +95,7 @@ func (a *Admin) Bookings(ctx context.Context, status *domain.BookingStatus, quer
 		row := AdminBooking{Booking: b, ClientName: users[b.ClientID].FullName, ClientPhone: users[b.ClientID].Phone}
 		if b.CleanerID != nil {
 			row.CleanerName = users[*b.CleanerID].FullName
+			row.NeedsCleaner = b.Status == domain.StatusInProgress && statuses[*b.CleanerID] != domain.CleanerApproved
 		}
 		page.Items = append(page.Items, row)
 	}
@@ -126,10 +136,21 @@ func (a *Admin) reassign(ctx context.Context, p Principal, id, cleanerID uuid.UU
 	if err != nil {
 		return domain.Booking{}, err
 	}
-	if !before.Status.CanBeReassigned() {
+	current := domain.CleanerApproved
+	if before.CleanerID != nil {
+		old, err := a.store.GetCleaner(ctx, *before.CleanerID)
+		if err != nil && !errors.Is(err, domain.ErrNotFound) {
+			return domain.Booking{}, err
+		}
+		if err == nil {
+			current = old.Status
+		}
+	}
+	if !before.Status.CanBeReassignedFrom(current) {
 		return domain.Booking{}, domain.InvalidTransition(before.Status.Phrase() + " can't be reassigned.")
 	}
-	b, withdrawn, err := a.store.AssignCleaner(ctx, id, cleanerID, &p.UserID)
+	// The new cleaner starts the visit from scratch, so the job goes back to assigned.
+	b, withdrawn, err := a.store.AssignCleaner(ctx, id, cleanerID, before.Status, &p.UserID)
 	if err != nil {
 		return domain.Booking{}, err
 	}

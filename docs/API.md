@@ -183,8 +183,8 @@ dispatches both again.
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/admin/stats/today` | bookings, revenue, cleaners online, pending approvals |
-| GET | `/admin/bookings?status=&q=&cursor=` | |
-| PATCH | `/admin/bookings/{id}` | `{ cleaner_id }` to reassign (only `confirmed` or `assigned`) or `{ status: "cancelled" }` to cancel with a full refund (only `pending`, `confirmed` or `assigned`). Anything else → `409 invalid_transition`, e.g. "A completed booking can't be cancelled." |
+| GET | `/admin/bookings?status=&q=&needs_cleaner=&cursor=` | rows add `client_name`, `client_phone`, `cleaner_name`, `needs_cleaner`. `needs_cleaner=true` lists only jobs in progress whose cleaner was suspended |
+| PATCH | `/admin/bookings/{id}` | `{ cleaner_id }` to reassign (only `confirmed` or `assigned`, or `in_progress` when its cleaner was suspended; the job goes back to `assigned`) or `{ status: "cancelled" }` to cancel with a full refund (only `pending`, `confirmed` or `assigned`). Anything else → `409 invalid_transition`, e.g. "A completed booking can't be cancelled." |
 | GET | `/admin/cleaners?status=` | |
 | POST | `/admin/cleaners/{id}/approve` | |
 | POST | `/admin/cleaners/{id}/suspend` | |

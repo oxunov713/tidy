@@ -5,6 +5,7 @@ abstract interface class BookingsRepository {
 
   Future<AdminBookingPage> list({
     BookingStatus? status,
+    bool needsCleaner = false,
     String? query,
     String? cursor,
   });

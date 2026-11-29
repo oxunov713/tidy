@@ -945,6 +945,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not update the service.'**
   String get serviceUpdateFailed;
+
+  /// No description provided for @filterNeedsCleaner.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a cleaner'**
+  String get filterNeedsCleaner;
+
+  /// No description provided for @needsCleanerRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · needs a new cleaner'**
+  String needsCleanerRow(String name);
+
+  /// No description provided for @needsCleanerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The cleaner on this job was suspended while it was in progress. Give it to another cleaner, who will start the visit again.'**
+  String get needsCleanerHint;
 }
 
 class _AppLocalizationsDelegate

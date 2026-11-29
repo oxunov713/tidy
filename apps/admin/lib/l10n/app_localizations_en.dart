@@ -464,4 +464,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serviceUpdateFailed => 'Could not update the service.';
+
+  @override
+  String get filterNeedsCleaner => 'Needs a cleaner';
+
+  @override
+  String needsCleanerRow(String name) {
+    return '$name · needs a new cleaner';
+  }
+
+  @override
+  String get needsCleanerHint =>
+      'The cleaner on this job was suspended while it was in progress. Give it to another cleaner, who will start the visit again.';
 }

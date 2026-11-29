@@ -467,4 +467,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get serviceUpdateFailed => 'Не удалось обновить услугу.';
+
+  @override
+  String get filterNeedsCleaner => 'Нужен исполнитель';
+
+  @override
+  String needsCleanerRow(String name) {
+    return '$name · нужен новый исполнитель';
+  }
+
+  @override
+  String get needsCleanerHint =>
+      'Исполнителя заблокировали во время работы. Передайте заказ другому исполнителю — он начнёт визит заново.';
 }

@@ -74,6 +74,12 @@ func (s BookingStatus) CanBeReassigned() bool {
 	return s == StatusConfirmed || s == StatusAssigned
 }
 
+// CanBeReassignedFrom also lets an admin hand over a job that is already in
+// progress when its cleaner was suspended, since that cleaner can't finish it.
+func (s BookingStatus) CanBeReassignedFrom(cleaner CleanerStatus) bool {
+	return s.CanBeReassigned() || (s == StatusInProgress && cleaner != CleanerApproved)
+}
+
 // IsFinal reports whether nothing can happen to the booking any more.
 func (s BookingStatus) IsFinal() bool { return len(transitions[s]) == 0 }
 
