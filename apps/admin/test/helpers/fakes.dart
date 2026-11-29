@@ -41,6 +41,7 @@ AdminBooking adminBooking(
   BookingStatus status = BookingStatus.confirmed,
   String client = 'Emma Wilson',
   String cleaner = '',
+  bool needsCleaner = false,
 }) => AdminBooking(
   booking: booking(
     id: 'b$n',
@@ -51,6 +52,7 @@ AdminBooking adminBooking(
   clientName: client,
   clientPhone: '+4477009002${n.toString().padLeft(2, '0')}',
   cleanerName: cleaner,
+  needsCleaner: needsCleaner,
 );
 
 User cleanerUser(
@@ -131,6 +133,7 @@ class FakeBookingsRepository implements BookingsRepository {
   BookingDetails? detailsValue;
   final reassigned = <(String, String)>[];
   final cancelled = <String>[];
+  final needsCleanerCalls = <bool>[];
 
   @override
   Future<AdminStats> stats() async {
@@ -141,9 +144,11 @@ class FakeBookingsRepository implements BookingsRepository {
   @override
   Future<AdminBookingPage> list({
     BookingStatus? status,
+    bool needsCleaner = false,
     String? query,
     String? cursor,
   }) async {
+    needsCleanerCalls.add(needsCleaner);
     calls.add(ListCall(status, query, cursor));
     final failure = failNextList;
     if (failure != null) {
@@ -154,6 +159,7 @@ class FakeBookingsRepository implements BookingsRepository {
     final matching = [
       for (final b in all)
         if ((status == null || b.booking.status == status) &&
+            (!needsCleaner || b.needsCleaner) &&
             (q.isEmpty ||
                 b.clientName.toLowerCase().contains(q) ||
                 b.booking.code.toLowerCase().contains(q)))

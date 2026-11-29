@@ -116,6 +116,10 @@ class _DetailBody extends ConsumerWidget {
         .where((r) => r.booking.id == id)
         .firstOrNull;
 
+    // A suspended cleaner's running job can only be handed over by an admin.
+    final needsCleaner = row?.needsCleaner ?? false;
+    final canReassign = booking.status.canReassign || needsCleaner;
+
     final addressLines = [
       address.line1,
       if (address.line2.isNotEmpty) address.line2,
@@ -247,11 +251,15 @@ class _DetailBody extends ConsumerWidget {
           title: l10n.sectionTimeline,
           children: [_Timeline(events: details.events)],
         ),
+        if (needsCleaner) ...[
+          const SizedBox(height: TidySpacing.sm),
+          ErrorBanner(message: l10n.needsCleanerHint),
+        ],
         // The server refuses a reassign or a cancel in any other status with
         // 409 invalid_transition, so those buttons only show where it works.
-        if (booking.status.canReassign || booking.status.canCancel)
+        if (canReassign || booking.status.canCancel)
           const SizedBox(height: TidySpacing.sm),
-        if (booking.status.canReassign)
+        if (canReassign)
           TidyButton(
             label: booking.cleanerId == null
                 ? l10n.assignCleaner
@@ -264,7 +272,7 @@ class _DetailBody extends ConsumerWidget {
               currentCleanerId: booking.cleanerId,
             ),
           ),
-        if (booking.status.canReassign && booking.status.canCancel)
+        if (canReassign && booking.status.canCancel)
           const SizedBox(height: TidySpacing.sm),
         if (booking.status.canCancel)
           TidyButton(

@@ -114,7 +114,12 @@ class _BookingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final booking = row.booking;
-    final cleaner = row.cleanerName.isEmpty ? '—' : row.cleanerName;
+    final named = row.cleanerName.isEmpty ? '—' : row.cleanerName;
+    final cleaner = row.needsCleaner ? l10n.needsCleanerRow(named) : named;
+    const needsCleanerStyle = TextStyle(
+      color: TidyColors.danger,
+      fontWeight: FontWeight.w600,
+    );
     final client = nameOrPhone(row.clientName, row.clientPhone);
     final badge = StatusBadge.fromWire(
       booking.status.wireName,
@@ -142,7 +147,13 @@ class _BookingRow extends StatelessWidget {
                   style: muted,
                 ),
               ),
-              Expanded(flex: 2, child: text(cleaner)),
+              Expanded(
+                flex: 2,
+                child: text(
+                  cleaner,
+                  style: row.needsCleaner ? needsCleanerStyle : null,
+                ),
+              ),
               SizedBox(
                 width: _statusWidth,
                 child: Align(alignment: Alignment.centerLeft, child: badge),

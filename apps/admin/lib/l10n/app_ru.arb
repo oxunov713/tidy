@@ -140,5 +140,8 @@
   "validationPriceTooHigh": "Максимум — £10 000.",
   "validationMinutes": "Введите целое число минут от {min} до {max}.",
   "serviceSaved": "Услуга сохранена.",
-  "serviceUpdateFailed": "Не удалось обновить услугу."
+  "serviceUpdateFailed": "Не удалось обновить услугу.",
+  "filterNeedsCleaner": "Нужен исполнитель",
+  "needsCleanerRow": "{name} · нужен новый исполнитель",
+  "needsCleanerHint": "Исполнителя заблокировали во время работы. Передайте заказ другому исполнителю — он начнёт визит заново."
 }

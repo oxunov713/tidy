@@ -171,7 +171,10 @@ class _BookingsListState extends ConsumerState<BookingsList> {
                   ),
                 ),
                 const SizedBox(height: TidySpacing.md),
-                _StatusChips(selected: filter.status),
+                _StatusChips(
+                  selected: filter.status,
+                  needsCleaner: filter.needsCleaner,
+                ),
                 const SizedBox(height: TidySpacing.sm),
                 _Results(
                   bookings: bookings,
@@ -190,9 +193,10 @@ class _BookingsListState extends ConsumerState<BookingsList> {
 }
 
 class _StatusChips extends ConsumerWidget {
-  const _StatusChips({required this.selected});
+  const _StatusChips({required this.selected, required this.needsCleaner});
 
   final BookingStatus? selected;
+  final bool needsCleaner;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -205,8 +209,15 @@ class _StatusChips extends ConsumerWidget {
       children: [
         TidyChip(
           label: l10n.filterAll,
-          selected: selected == null,
+          selected: selected == null && !needsCleaner,
           onSelected: (_) => pick(null),
+        ),
+        TidyChip(
+          label: l10n.filterNeedsCleaner,
+          selected: needsCleaner,
+          onSelected: (_) => ref
+              .read(bookingFilterControllerProvider.notifier)
+              .setNeedsCleaner(value: !needsCleaner),
         ),
         for (final status in BookingStatus.values)
           TidyChip(

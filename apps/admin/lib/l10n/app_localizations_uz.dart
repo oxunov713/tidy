@@ -466,4 +466,16 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get serviceUpdateFailed => 'Xizmatni yangilab bo‘lmadi.';
+
+  @override
+  String get filterNeedsCleaner => 'Ijrochi kerak';
+
+  @override
+  String needsCleanerRow(String name) {
+    return '$name · yangi ijrochi kerak';
+  }
+
+  @override
+  String get needsCleanerHint =>
+      'Bu ish bajarilayotgan paytda ijrochi bloklandi. Ishni boshqa ijrochiga topshiring, u tashrifni qaytadan boshlaydi.';
 }

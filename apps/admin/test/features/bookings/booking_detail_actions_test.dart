@@ -13,12 +13,14 @@ void main() {
     WidgetTester tester,
     BookingStatus status, {
     bool withCleaner = false,
+    bool needsCleaner = false,
   }) async {
     final repo = FakeBookingsRepository([
       adminBooking(
         1,
         status: status,
         cleaner: withCleaner ? 'Sarah Jones' : '',
+        needsCleaner: needsCleaner,
       ),
     ]);
     await pumpApp(
@@ -54,6 +56,26 @@ void main() {
       expect(cancel.evaluate().isNotEmpty, canCancel);
     });
   }
+
+  testWidgets("a suspended cleaner's job in progress can be handed over", (
+    tester,
+  ) async {
+    await open(
+      tester,
+      BookingStatus.inProgress,
+      withCleaner: true,
+      needsCleaner: true,
+    );
+    expect(reassign, findsOneWidget);
+    expect(cancel, findsNothing);
+    expect(
+      find.textContaining(
+        'was suspended while it was in progress',
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('a refused cancel shows the server message, not a generic one', (
     tester,

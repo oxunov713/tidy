@@ -39,17 +39,27 @@ class StatsController extends _$StatsController {
 
 @immutable
 class BookingFilter {
-  const BookingFilter({this.status, this.query = ''});
+  const BookingFilter({
+    this.status,
+    this.needsCleaner = false,
+    this.query = '',
+  });
 
   final BookingStatus? status;
+
+  /// Only jobs in progress whose cleaner was suspended.
+  final bool needsCleaner;
   final String query;
 
   @override
   bool operator ==(Object other) =>
-      other is BookingFilter && other.status == status && other.query == query;
+      other is BookingFilter &&
+      other.status == status &&
+      other.needsCleaner == needsCleaner &&
+      other.query == query;
 
   @override
-  int get hashCode => Object.hash(status, query);
+  int get hashCode => Object.hash(status, needsCleaner, query);
 }
 
 @Riverpod(keepAlive: true)
@@ -57,12 +67,18 @@ class BookingFilterController extends _$BookingFilterController {
   @override
   BookingFilter build() => const BookingFilter();
 
-  /// Null shows every status.
+  /// Null shows every status. Picking a status clears [setNeedsCleaner].
   void setStatus(BookingStatus? status) =>
       state = BookingFilter(status: status, query: state.query);
 
-  void setQuery(String query) =>
-      state = BookingFilter(status: state.status, query: query.trim());
+  void setNeedsCleaner({required bool value}) =>
+      state = BookingFilter(needsCleaner: value, query: state.query);
+
+  void setQuery(String query) => state = BookingFilter(
+    status: state.status,
+    needsCleaner: state.needsCleaner,
+    query: query.trim(),
+  );
 }
 
 class BookingsState {
@@ -102,7 +118,11 @@ class BookingsController extends _$BookingsController {
     final filter = ref.watch(bookingFilterControllerProvider);
     final page = await ref
         .watch(bookingsRepositoryProvider)
-        .list(status: filter.status, query: filter.query);
+        .list(
+          status: filter.status,
+          needsCleaner: filter.needsCleaner,
+          query: filter.query,
+        );
     return BookingsState(items: page.items, nextCursor: page.nextCursor);
   }
 
@@ -116,6 +136,7 @@ class BookingsController extends _$BookingsController {
           .read(bookingsRepositoryProvider)
           .list(
             status: filter.status,
+            needsCleaner: filter.needsCleaner,
             query: filter.query,
             cursor: current.nextCursor,
           );

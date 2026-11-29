@@ -205,8 +205,26 @@ void main() {
     expect(page.items.single.booking.id, startsWith('5874'));
     expect(page.items.single.clientPhone, '+447700900201');
     expect(page.items.single.cleanerName, isEmpty);
+    expect(page.items.single.needsCleaner, isFalse);
     expect(page.hasMore, isFalse);
   });
+
+  test(
+    "AdminBooking: a suspended cleaner's running job can be reassigned",
+    () {
+      final row = AdminBooking.fromJson({
+        ...bookingJson(),
+        'status': 'in_progress',
+        'client_name': 'Charlie Client',
+        'client_phone': '+447700900201',
+        'cleaner_name': 'Tom Clarke',
+        'needs_cleaner': true,
+      });
+      expect(row.booking.status.canReassign, isFalse);
+      expect(row.needsCleaner, isTrue);
+      expect(row.canReassign, isTrue);
+    },
+  );
 
   test('pages: next_cursor is a string, empty on the last page', () {
     final more = BookingPage.fromJson({
