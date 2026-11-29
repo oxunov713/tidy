@@ -187,6 +187,10 @@ func (s *Store) ListBookings(ctx context.Context, f service.ListBookingsFilter) 
 	if f.Status != nil {
 		where = append(where, "b.status = "+arg(*f.Status))
 	}
+	if f.NeedsCleaner {
+		where = append(where, `b.status = 'in_progress' AND EXISTS (
+			SELECT 1 FROM cleaners c WHERE c.user_id = b.cleaner_id AND c.status <> 'approved')`)
+	}
 	from := bookingFrom
 	if f.Query != "" {
 		from += ` JOIN users u ON u.id = b.client_id`
@@ -345,13 +349,14 @@ func cancelWhere(ctx context.Context, tx pgx.Tx, cond string, arg any) ([]servic
 	return out, nil
 }
 
-func (s *Store) AssignCleaner(ctx context.Context, bookingID, cleanerID uuid.UUID, actor *uuid.UUID) (domain.Booking, []uuid.UUID, error) {
+// AssignCleaner gives the booking to cleanerID if it is still in status from.
+func (s *Store) AssignCleaner(ctx context.Context, bookingID, cleanerID uuid.UUID, from domain.BookingStatus, actor *uuid.UUID) (domain.Booking, []uuid.UUID, error) {
 	var b domain.Booking
 	var withdrawn []uuid.UUID
 	err := s.inTx(ctx, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, `
 			UPDATE bookings SET cleaner_id = $2, status = 'assigned', updated_at = now()
-			WHERE id = $1 AND status IN ('confirmed', 'assigned')`, bookingID, cleanerID)
+			WHERE id = $1 AND status = $3`, bookingID, cleanerID, from)
 		if err != nil {
 			return mapAssignError(err)
 		}

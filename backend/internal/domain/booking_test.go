@@ -127,3 +127,18 @@ func TestChatClosed(t *testing.T) {
 		}
 	}
 }
+
+func TestInProgressJobCanOnlyBeHandedOverFromSuspendedCleaner(t *testing.T) {
+	if StatusInProgress.CanBeReassignedFrom(CleanerApproved) {
+		t.Error("an approved cleaner's running job must stay with them")
+	}
+	if !StatusInProgress.CanBeReassignedFrom(CleanerSuspended) {
+		t.Error("a suspended cleaner's running job must be reassignable")
+	}
+	if StatusCompleted.CanBeReassignedFrom(CleanerSuspended) {
+		t.Error("a completed job can never be reassigned")
+	}
+	if !StatusAssigned.CanBeReassignedFrom(CleanerApproved) {
+		t.Error("assigned jobs stay reassignable")
+	}
+}

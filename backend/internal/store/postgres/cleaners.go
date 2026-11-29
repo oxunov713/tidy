@@ -29,6 +29,27 @@ func (s *Store) GetCleaner(ctx context.Context, id uuid.UUID) (domain.Cleaner, e
 	return scanCleaner(s.pool.QueryRow(ctx, `SELECT `+cleanerColumns+` FROM cleaners c WHERE c.user_id = $1`, id))
 }
 
+func (s *Store) CleanerStatuses(ctx context.Context, ids []uuid.UUID) (map[uuid.UUID]domain.CleanerStatus, error) {
+	out := make(map[uuid.UUID]domain.CleanerStatus, len(ids))
+	if len(ids) == 0 {
+		return out, nil
+	}
+	rows, err := s.pool.Query(ctx, `SELECT user_id, status FROM cleaners WHERE user_id = ANY($1::uuid[])`, uuidStrings(ids))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id uuid.UUID
+		var st domain.CleanerStatus
+		if err := rows.Scan(&id, &st); err != nil {
+			return nil, err
+		}
+		out[id] = st
+	}
+	return out, rows.Err()
+}
+
 func (s *Store) ListApprovedCleaners(ctx context.Context, onlineSince *time.Time) ([]domain.Cleaner, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT `+cleanerColumns+` FROM cleaners c

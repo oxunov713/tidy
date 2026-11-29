@@ -26,10 +26,11 @@ func (s *Server) adminBookings(w http.ResponseWriter, r *http.Request) error {
 		status = &st
 	}
 	limit := q.int("limit", 0)
+	needsCleaner := q.str("needs_cleaner") == "true"
 	if err := q.err(); err != nil {
 		return err
 	}
-	page, err := s.admin.Bookings(r.Context(), status, q.str("q"), q.str("cursor"), limit)
+	page, err := s.admin.Bookings(r.Context(), status, needsCleaner, q.str("q"), q.str("cursor"), limit)
 	if err != nil {
 		return err
 	}

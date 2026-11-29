@@ -56,6 +56,7 @@ type UserStore interface {
 	GetUsers(ctx context.Context, ids []uuid.UUID) (map[uuid.UUID]domain.User, error)
 	UpdateUser(ctx context.Context, id uuid.UUID, fullName, email *string) (domain.User, error)
 	GetCleaner(ctx context.Context, id uuid.UUID) (domain.Cleaner, error)
+	CleanerStatuses(ctx context.Context, ids []uuid.UUID) (map[uuid.UUID]domain.CleanerStatus, error)
 
 	UpsertDevice(ctx context.Context, userID uuid.UUID, token string, platform domain.DevicePlatform) error
 	// DeleteUserDevice removes the token only if it belongs to the user.
@@ -105,10 +106,12 @@ type ListBookingsFilter struct {
 	Upcoming *bool
 	Status   *domain.BookingStatus
 	// Query matches the booking code or the client's name or phone.
-	Query  string
-	Now    time.Time
-	Cursor string
-	Limit  int
+	Query string
+	// NeedsCleaner selects jobs in progress whose cleaner is no longer approved.
+	NeedsCleaner bool
+	Now          time.Time
+	Cursor       string
+	Limit        int
 }
 
 type BookingStore interface {
@@ -126,7 +129,8 @@ type BookingStore interface {
 	CancelBooking(ctx context.Context, id uuid.UUID, from domain.BookingStatus, actor *uuid.UUID) (domain.Booking, []uuid.UUID, error)
 	// AssignCleaner sets the cleaner directly (admin). The database rejects
 	// it with slot_taken if the cleaner is busy then.
-	AssignCleaner(ctx context.Context, bookingID, cleanerID uuid.UUID, actor *uuid.UUID) (domain.Booking, []uuid.UUID, error)
+	// AssignCleaner succeeds only while the booking is still in status from.
+	AssignCleaner(ctx context.Context, bookingID, cleanerID uuid.UUID, from domain.BookingStatus, actor *uuid.UUID) (domain.Booking, []uuid.UUID, error)
 	BookingEvents(ctx context.Context, id uuid.UUID) ([]domain.BookingEvent, error)
 	LastLocation(ctx context.Context, bookingID uuid.UUID) (*domain.Location, error)
 	SaveLocation(ctx context.Context, bookingID, cleanerID uuid.UUID, lat, lng float64, now time.Time) error
